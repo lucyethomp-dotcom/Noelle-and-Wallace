@@ -44,6 +44,10 @@ Her coffee suddenly felt cold in her hands. Six months of work, a full board pre
   {
     number: 2,
     title: "Critical Security Concerns",
+    image: {
+      src: "/episodes/episode-2.jpg",
+      alt: "Marcus leaning over three printouts while a worried Noelle sits across his desk, with the Bay Bridge behind them",
+    },
     date: "August 15, 2026",
     content: `Marcus Chen's office had a floor-to-ceiling window facing the Bay, but he wasn't looking at the view when Noelle walked in. He was standing over his desk with three printouts spread in front of him like evidence at a crime scene.
 
@@ -260,6 +264,10 @@ He was writing before he'd fully finished the thought, three weeks of dead ends 
   {
     number: 7,
     title: "The Access Log",
+    image: {
+      src: "/episodes/episode-7.jpg",
+      alt: "Noelle smiling at her phone in a conference room while Marcus watches and Devon frowns by the wall screen",
+    },
     date: "September 9, 2026",
     content: `Noelle had been awake since five, and it showed nowhere on the outside — blazer pressed, not a hair out of place, because whatever else was falling apart today, her appearance never would be one of the things.
 

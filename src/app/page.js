@@ -11,6 +11,13 @@ const REACTION_TYPES = [
   { key: 'nervous', label: 'Nervous', icon: '😰' },
 ];
 
+function formatItalics(text) {
+  // splitting on a capture group puts the *wrapped* text at the odd indexes
+  return text
+    .split(/\*([^*]+)\*/)
+    .map((part, i) => (i % 2 ? <em key={i}>{part}</em> : part));
+}
+
 function EpisodeImage({ image }) {
   return (
     <img
@@ -36,6 +43,7 @@ export default function Home() {
   const [showSubscribeNudge, setShowSubscribeNudge] = useState(false);
   const [nudgeDismissed, setNudgeDismissed] = useState(false);
   const [emailUnlocked, setEmailUnlocked] = useState(false);
+  const [openedThisVisit, setOpenedThisVisit] = useState(false);
   const [feedbackComments, setFeedbackComments] = useState([]);
   const [feedbackName, setFeedbackName] = useState('');
   const [feedbackMessage, setFeedbackMessage] = useState('');
@@ -130,6 +138,7 @@ export default function Home() {
     setExpandedEpisode(isOpening ? episodeNumber : null);
 
     if (isOpening && !isEpisodeLocked(episodeNumber)) {
+      setOpenedThisVisit(true);
       setReadEpisodes((prev) => {
         if (prev.has(episodeNumber)) return prev;
         return new Set(prev).add(episodeNumber);
@@ -377,7 +386,7 @@ export default function Home() {
                     {episode.content.split('\n\n').map((paragraph, index) => (
                       <Fragment key={index}>
                         <p className="mb-4 text-gray-700 leading-relaxed">
-                          {paragraph}
+                          {formatItalics(paragraph)}
                         </p>
                         {episode.image?.after && paragraph.startsWith(episode.image.after) && (
                           <EpisodeImage image={episode.image} />
@@ -652,6 +661,7 @@ export default function Home() {
 
       {/* Subscribe Nudge - appears after a reader has opened 2 episodes */}
       {showSubscribeNudge &&
+        openedThisVisit &&
         !emailUnlocked &&
         !(expandedEpisode !== null && isEpisodeLocked(expandedEpisode)) && (
         <div className="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-80 bg-white rounded-lg shadow-2xl border border-gray-200 p-4 z-30">
