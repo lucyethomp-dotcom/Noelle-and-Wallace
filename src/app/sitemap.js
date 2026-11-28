@@ -10,7 +10,6 @@ export default function sitemap() {
     {
       url: 'https://mywebsoap.com',
       lastModified: latestDate,
-      changeFrequency: 'weekly',
       priority: 1,
     },
   ]

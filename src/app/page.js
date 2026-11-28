@@ -54,6 +54,15 @@ export default function Home() {
       setEmailUnlocked(true);
     }
 
+    try {
+      const storedRead = JSON.parse(window.localStorage.getItem('readEpisodes'));
+      if (Array.isArray(storedRead)) {
+        setReadEpisodes((prev) => new Set([...prev, ...storedRead]));
+      }
+    } catch (err) {
+      console.error('Failed to parse stored read episodes', err);
+    }
+
     const alreadyCountedThisSession = window.sessionStorage.getItem('viewCounted');
     const viewRequest = alreadyCountedThisSession
       ? fetch('/api/views')
@@ -115,6 +124,16 @@ export default function Home() {
     }
   };
 
+  const openEpisode = (episodeNumber) => {
+    if (expandedEpisode !== episodeNumber) toggleEpisode(episodeNumber);
+    // wait for the previously open episode to collapse so the scroll lands correctly
+    setTimeout(() => {
+      document
+        .getElementById(`episode-${episodeNumber}`)
+        ?.scrollIntoView({ behavior: 'smooth' });
+    }, 50);
+  };
+
   const unlockAccess = (episodeNumber) => {
     setEmailUnlocked(true);
     window.localStorage.setItem('emailUnlocked', 'true');
@@ -134,6 +153,13 @@ export default function Home() {
       setShowSubscribeNudge(true);
     }
   }, [readEpisodes, nudgeDismissed]);
+
+  // the initial set holds only episode 1, so skipping it avoids overwriting saved history
+  useEffect(() => {
+    if (readEpisodes.size > 1) {
+      window.localStorage.setItem('readEpisodes', JSON.stringify([...readEpisodes]));
+    }
+  }, [readEpisodes]);
 
   const handleReaction = async (episodeNumber, type) => {
     const reactionKey = `${episodeNumber}-${type}`;
@@ -199,7 +225,7 @@ export default function Home() {
     '@context': 'https://schema.org',
     '@type': 'Blog',
     name: 'The Story of Noelle & Wallace',
-    description: 'A San Francisco Romance, Delivered Every Monday',
+    description: 'A San Francisco Romance',
     url: 'https://mywebsoap.com',
     inLanguage: 'en-US',
     blogPost: episodes.map((episode) => ({
@@ -223,12 +249,27 @@ export default function Home() {
       <div className="bg-gradient-to-r from-rose-100 to-teal-100 p-6">
         <div className="max-w-4xl mx-auto text-center">
           <h1 className="text-4xl font-bold text-gray-800 mb-2">The Story of Noelle & Wallace</h1>
-          <p className="text-lg text-gray-600">A San Francisco Romance, Delivered Every Monday</p>
+          <p className="text-lg text-gray-600">A San Francisco Romance</p>
         </div>
       </div>
 
       {/* Episodes List with Dropdowns */}
       <div className="max-w-4xl mx-auto p-6">
+        <div className="flex flex-col sm:flex-row justify-center gap-3 mb-6">
+          <button
+            onClick={() => openEpisode(episodes[0].number)}
+            className="px-5 py-3 text-sm font-medium text-teal-700 bg-white border border-teal-600 rounded-md hover:bg-teal-50 transition"
+          >
+            Start from the beginning
+          </button>
+          <button
+            onClick={() => openEpisode(latestEpisode.number)}
+            className="px-5 py-3 text-sm font-medium text-white bg-teal-600 border border-teal-600 rounded-md hover:bg-teal-700 transition"
+          >
+            Read the latest
+          </button>
+        </div>
+
         <div className="space-y-4">
           {episodes.map((episode) => (
             <div
@@ -359,8 +400,8 @@ export default function Home() {
 
         {/* Next Episode Teaser */}
         <div className="mt-8 bg-white p-6 rounded-lg shadow-lg">
-          <h3 className="text-lg font-semibold text-gray-800 mb-2">Coming Monday</h3>
-          <p className="text-gray-600">A chance meeting, an easy laugh — but is there more to Wallace than Noelle realizes? Find out in Monday's episode...</p>
+          <h3 className="text-lg font-semibold text-gray-800 mb-2">Coming Soon</h3>
+          <p className="text-gray-600">A chance meeting, an easy laugh — but is there more to Wallace than Noelle realizes? Find out in the next episode...</p>
           
           <div className="mt-6 flex items-center justify-between">
             <div className="relative">
@@ -369,7 +410,7 @@ export default function Home() {
                 className="flex items-center text-teal-600 hover:text-teal-700"
               >
                 <Bell className="w-5 h-5 mr-2" />
-                Get Weekly Updates
+                Get Episode Updates
               </button>
 
               {subscribeOpen && (
@@ -471,7 +512,6 @@ export default function Home() {
             <p className="text-gray-600">
               Follow the evolving relationship between Noelle Thompson, a brilliant tech executive,
               and Wallace Brown, a quantum physicist, as their paths cross in foggy San Francisco.
-              New episodes published every Monday.
             </p>
             {viewCount !== null && (
               <p className="mt-4 flex items-center text-xs text-gray-400">
@@ -589,7 +629,9 @@ export default function Home() {
       </div>
 
       {/* Subscribe Nudge - appears after a reader has opened 2 episodes */}
-      {showSubscribeNudge && (
+      {showSubscribeNudge &&
+        !emailUnlocked &&
+        !(expandedEpisode !== null && isEpisodeLocked(expandedEpisode)) && (
         <div className="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-80 bg-white rounded-lg shadow-2xl border border-gray-200 p-4 z-30">
           <button
             onClick={dismissSubscribeNudge}
