@@ -2,6 +2,10 @@ export const episodes = [
   {
     number: 1,
     title: "An Ordinary Thursday",
+    image: {
+      src: "/episodes/episode-1.jpg",
+      alt: "Noelle and Wallace laughing as they untangle Charlie's leash on a foggy San Francisco park path",
+    },
     date: "August 14, 2026",
     content: `Charlie's barking cut through the pre-dawn quiet at exactly 5:45 AM. Noelle Thompson rolled over and groaned into her pillow. Her goldendoodle had spotted the squirrel again—the one that lived in the oak tree across from their Hayes Valley apartment.
 
@@ -300,6 +304,11 @@ Someone called her name from behind, sharp and sudden, and Devon's screen went d
   {
     number: 8,
     title: "Out Into the Fog",
+    image: {
+      src: "/episodes/episode-8.jpg",
+      alt: "Noelle staring in alarm at her lit phone while Wallace watches her across the dinner table",
+      after: "*Devon:",
+    },
     date: "September 27, 2026",
     content: `Wallace had been standing outside Señor Sisig for six minutes, which he knew because he'd checked his phone four times — not for the time exactly, but because checking felt like doing something instead of just standing there being nervous about a burrito order.
 

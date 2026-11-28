@@ -1,7 +1,7 @@
 'use client';
 
 import { Bell, Calendar, Share2, ChevronDown, Link2, MessageCircle, ThumbsUp, Eye, X, MessageSquare } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Fragment } from 'react';
 import { episodes } from '../stories/episodes';
 
 const REACTION_TYPES = [
@@ -10,6 +10,19 @@ const REACTION_TYPES = [
   { key: 'surprise', label: 'Surprised', icon: '😮' },
   { key: 'nervous', label: 'Nervous', icon: '😰' },
 ];
+
+function EpisodeImage({ image }) {
+  return (
+    <img
+      src={image.src}
+      alt={image.alt}
+      width={1376}
+      height={768}
+      loading="lazy"
+      className="w-full h-auto rounded-lg mb-4"
+    />
+  );
+}
 
 export default function Home() {
   const [expandedEpisode, setExpandedEpisode] = useState(1);
@@ -357,10 +370,19 @@ export default function Home() {
                   </div>
                 ) : (
                   <>
+                    {episode.image && !episode.image.after && (
+                      <EpisodeImage image={episode.image} />
+                    )}
+
                     {episode.content.split('\n\n').map((paragraph, index) => (
-                      <p key={index} className="mb-4 text-gray-700 leading-relaxed">
-                        {paragraph}
-                      </p>
+                      <Fragment key={index}>
+                        <p className="mb-4 text-gray-700 leading-relaxed">
+                          {paragraph}
+                        </p>
+                        {episode.image?.after && paragraph.startsWith(episode.image.after) && (
+                          <EpisodeImage image={episode.image} />
+                        )}
+                      </Fragment>
                     ))}
 
                     <div className="flex flex-wrap items-center gap-3 pt-4 mt-2 border-t border-gray-200">
